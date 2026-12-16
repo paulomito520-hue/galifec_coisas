@@ -1,5 +1,5 @@
 
-from random import choice
+from random import choice, randint
 from inimigos.criaturas import criatura
 from materiais.drops import drops
 
@@ -179,3 +179,35 @@ class combate:
             print("Todos os inimigos foram derrotados!")
             self.ini.clear()
             self.gerar_inimigos()
+    def capturar(self):
+        self.escolher_Alvo()
+
+        if self.alvo is None:
+            return
+
+        print(f"\nTentando capturar {self.alvo.nome}...")
+
+        porcentagem_hp = (self.alvo.hp / self.alvo.hp_maximo) * 100
+
+        if porcentagem_hp <= 10:
+            chance = 90
+        elif porcentagem_hp <= 25:
+            chance = 70
+        elif porcentagem_hp <= 50:
+            chance = 50
+        elif porcentagem_hp <= 75:
+            chance = 30
+        else:
+            chance = 10
+
+        print(f"Chance de captura: {chance}%")
+
+        sorteio = randint(1, 100)
+
+        if sorteio <= chance:
+            self.jog.adicionar_criatura_capturada(self.alvo)
+            self.ini.remove(self.alvo)
+            self.alvo = None
+        else:
+            print(f"{self.alvo.nome} escapou da captura!")
+            self.alvo = None

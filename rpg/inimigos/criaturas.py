@@ -7,6 +7,7 @@ class criatura:
         self.dano = dano
         self.proteção = proteção
         self.agilidade = agilidade
+        self.hp_maximo = hp
 
     def receber_dano(self, dano):
         dano_final = max(0, dano - self.proteção)

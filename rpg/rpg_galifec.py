@@ -6,10 +6,6 @@ from partida.partida import partida
 from loja.loja import loja
 qj = int (input ("quantos jogadores teremos na partida?"))
 hp = int(input("hp dos jogadores: "))
-if qj < 2:
-    print("São necessários pelo menos 2 jogadores!")
-    exit()
-
 jogadores = []
 
 for i in range(qj):
@@ -29,22 +25,10 @@ minha_loja = loja()
 minha_batalha = None
 while True :
     minha_partida.verificar_mortos()
-
-    if len(minha_partida.jogadores) <= 1:
-        print("FIM DE JOGO!")
-
-        if minha_partida.jogadores:
-            print(f"Vencedor: {minha_partida.jogadores[0].nome}")
-    
-
-        break
     turno += 1
     minha_partida.lista_de_mortos()
-    if len(minha_partida.jogadores) <= 1:
+    if len(minha_partida.jogadores) <= 0:
         print("FIM DE JOGO!")
-        if minha_partida.jogadores:
-            print(f"Vencedor: {minha_partida.jogadores[0].nome}")
-        loja.turno = turno
         break
     print(f""" 
     vez do jogador {minha_partida.jogadores[jogadoratual].nome} HP: {minha_partida.jogadores[jogadoratual].hp} dinhero : {minha_partida.jogadores[jogadoratual].moedas}
@@ -52,9 +36,10 @@ while True :
     [1] atacar
     [2] loja
     [3] ver inventario
+    [4] ver criaturas capturadas
 """)
     opc =  int(input ("sua opção : "))        
-    if opc not in [1, 2, 3] :
+    if opc not in [1, 2, 3, 4] :
         print("opção invalida!!!")
         opc =  int(input ("sua opção : "))  
     if opc == 1:
@@ -63,14 +48,29 @@ while True :
         if minha_batalha is None:
             minha_batalha = combate(jog)
             minha_batalha.gerar_inimigos()
-        
 
         minha_batalha.jog = jog
-        minha_batalha.atacar()
-        minha_partida.ganhar_moeda(
-    jog=minha_partida.jogadores[jogadoratual],
-    rodada=turno
-)
+
+        print("""
+        [0] atacar
+        [1] capturar
+        """)
+
+        opca = int(input("Sua opção: "))
+
+        if opca == 0:
+            minha_batalha.atacar()
+
+            minha_partida.ganhar_moeda(
+                jog=jog,
+                rodada=turno
+            )
+
+        elif opca == 1:
+            minha_batalha.capturar()
+
+        else:
+            print("Opção inválida!")
     if opc == 2:
         minha_loja.entrar_loja(jog=minha_partida.jogadores[jogadoratual])
     if opc == 3 :
@@ -145,6 +145,8 @@ while True :
             if opcai == 3 :
                 sairai = 1
         sairai = 0
+    if opc == 4:
+        minha_partida.jogadores[jogadoratual].mostrar_criaturas_capturadas()
     jogadoratual = (jogadoratual + 1) % len(minha_partida.jogadores)
 
     if jogadoratual == 0 and minha_batalha is not None:

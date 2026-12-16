@@ -8,6 +8,7 @@ class jogador:
         self.danobase = 0
         self.agilidadebase = 1
         self.inventario = []
+        self.criaturas_capturadas = []
         self.moedas = 6
         self.proteção = 0
         self.pocoes = 0
@@ -147,3 +148,15 @@ class jogador:
 
         except ValueError:
             print("Digite um número válido!")
+    def adicionar_criatura_capturada(self, criatura):
+        self.criaturas_capturadas.append(criatura)
+        print(f"{criatura.nome} foi capturado!")
+    def mostrar_criaturas_capturadas(self):
+        print("\n=== CRIATURAS CAPTURADAS ===")
+
+        if not self.criaturas_capturadas:
+            print("Você ainda não capturou nenhuma criatura!")
+            return
+
+        for i, criatura in enumerate(self.criaturas_capturadas):
+            print(f"[{i}] {criatura.nome} | HP: {criatura.hp}")
