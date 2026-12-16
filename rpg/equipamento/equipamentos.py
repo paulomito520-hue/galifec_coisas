@@ -46,7 +46,7 @@ class equipamento:
         )
     @classmethod
     def gerar_armadura(cls, turno = 5):
-        proteção_base = 3
+        proteção_base = 10
         nomes_armaduras = ["colete de couro", "armadura de ferro", "armadura de cobre"]
         pesos = [70, 20, 7.5, 2, 0.5]
 
@@ -76,7 +76,7 @@ class equipamento:
         nomes_poções = ["poção de cura"]
         pesos = [70, 20, 7.5, 2, 0.5]
 
-        nome_poção = choice(nomes_poções)
+        nome_poção = "poção de cura"
 
         raridade = choices(
             list(cls.qualidade.keys()),
@@ -122,17 +122,28 @@ class equipamento:
             tipo="poção",
             raridade=raridade
         )
+    @classmethod
+    def gerar_anel(cls, turno = 5):
+        agilidade_base = 3
+        nomes_anel = ["anel de força", "anel de agilidade"]
+        pesos = [70, 20, 7.5, 2, 0.5]
 
+        nome_anel = choice(nomes_anel)
 
-arma1 = equipamento.gerar_arma(turno=3)
-arma2 = equipamento.gerar_arma(turno=3)
-armadura1 = equipamento.gerar_armadura(turno=3)
-armadura2 = equipamento.gerar_armadura(turno=3)
+        raridade = choices(
+            list(cls.qualidade.keys()),
+            weights=pesos,
+            k=1
+        )[0]
 
-equipamentos = [arma1, arma2, armadura1, armadura2]
+        multiplicador = cls.qualidade[raridade]
 
-for equip in equipamentos:
-    print(
-        f"{equip.nome} tem {equip.proteção} de proteção, "
-        f"raridade: {equip.raridade} e custa {equip.valor}"
-    )
+        agilidade = int(multiplicador * agilidade_base * turno)
+        valor = int(agilidade * 0.7)
+        return cls(
+            nome=nome_anel,
+            agilidade=agilidade,
+            valor=valor,
+            tipo="anel",
+            raridade=raridade
+        )

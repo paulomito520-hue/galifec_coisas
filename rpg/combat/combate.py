@@ -1,48 +1,125 @@
-from jogador import jogador
-class combate:
-    def __init__(self, jog, jogadores, indice):
-        self.jog: jogador = jog
-        self.jogadores = jogadores
-        self.indice = indice
-        self.qj = len(self.jogadores)
-        self.alvo: jogador | None = None
 
+from random import choice
+from inimigos.criaturas import criatura
+from materiais.drops import drops
+
+
+class combate:
+
+    def __init__(self, jog):
+        self.jog = jog
+
+        # Estoque de inimigos desta batalha
+        self.ini: list[criatura] = []
+
+        self.alvo: criatura | None = None
+    # Adiciona um inimigo ao estoque
+    def gerar_drop(self, inimigo):
+        print("ENTROU NO GERADOR DE DROPS")
+
+        itens = []
+
+        if inimigo.nome == "slime":
+            tabela_drops = {
+                "gel": 0.5
+            }
+            itens = drops.gerar_drops(tabela_drops)
+        if inimigo.nome == "galhin":
+            tabela_drops = {
+                "galho": 0.5
+            }
+
+            itens = drops.gerar_drops(tabela_drops)
+
+        if itens:
+            print(f"\n{inimigo.nome} deixou:")
+
+            for item in itens:
+                print(f"- {item.nome}")
+                self.jog.adicionar_item_inventario(item)
+
+        else:
+            print(f"\n{inimigo.nome} não deixou nenhum material.")
+    def adicionar_inimigo(self, inimigo: criatura):
+        self.ini.append(inimigo)
+
+    # Remove um inimigo do estoque
+    def remover_inimigo(self, inimigo: criatura):
+        if inimigo in self.ini:
+            self.ini.remove(inimigo)
+
+    # Mostra todos os inimigos
+    def mostrar_inimigos(self):
+        print("\n=== INIMIGOS DA BATALHA ===")
+
+        if not self.ini:
+            print("Não existem inimigos!")
+            return
+
+        for i, inimigo in enumerate(self.ini):
+            if inimigo.esta_vivo():
+                print(
+                    f"[{i}] {inimigo.nome} | "
+                    f"HP: {inimigo.hp} | "
+                    f"Dano: {inimigo.dano}"
+                )
+            else:
+                print(f"[{i}] {inimigo.nome} | DERROTADO")
+
+    # Gera inimigos aleatoriamente
+    def gerar_inimigos(self):
+        qi = choice([1,2,3,4])
+
+        for i in range(qi):
+            inimigo = criatura.gerar_criatura()
+            self.adicionar_inimigo(inimigo)
+
+        print(f"\nForam gerados {qi} inimigos!")
+
+        self.mostrar_inimigos()
+
+    # Escolhe o alvo
     def escolher_Alvo(self):
         alvos = []
 
-        for i, jog in enumerate(self.jogadores):
-            if i != self.indice:
+        for i, inimigo in enumerate(self.ini):
+            if inimigo.esta_vivo():
                 alvos.append(i)
 
         if not alvos:
-            print("Não existem alvos disponíveis!")
-            self.alvo = None
+            self.gerar_inimigos()
             return
 
-        print("\nEscolha seu alvo:")
+        print("\n=== ESCOLHA SEU ALVO ===")
 
         for i in alvos:
-            print(f"[{i}] {self.jogadores[i].nome}")
+            inimigo = self.ini[i]
+
+            print(
+                f"[{i}] {inimigo.nome} | "
+                f"HP: {inimigo.hp}"
+            )
 
         while True:
             try:
                 ialvo = int(input("Escolha quem você quer atacar: "))
 
                 if ialvo in alvos:
-                        break
+                    break
 
-                print("Índice inválido! Escolha um dos jogadores mostrados.")
+                print("Índice inválido!")
 
             except ValueError:
                 print("Digite um número válido!")
 
-        self.alvo = self.jogadores[ialvo]
+        self.alvo = self.ini[ialvo]
 
-        print(f"{self.jog.nome} atacou {self.alvo.nome}")
+        print(f"\n{self.jog.nome} atacou {self.alvo.nome}!")
 
+    # Ataque do jogador
     def atacar(self):
         self.escolher_Alvo()
-        proteção = self.alvo.proteção
+
         if self.alvo is None:
             return
 
@@ -50,10 +127,55 @@ class combate:
 
         if d20 > 10:
             d10 = self.jog.d10()
-            danotot = self.jog.danotot(d10, d20) - proteção
 
-            self.alvo.hp -= danotot
-            print(f"{self.alvo.nome} tinha {proteção} de proteção")
-            print(f"{self.alvo.nome} perdeu {danotot} de HP")
+            dano = self.jog.danotot(d10, d20)
+
+            self.alvo.receber_dano(dano)
+
+            if not self.alvo.esta_vivo():
+                print(f"{self.alvo.nome} foi derrotado!")
+
         else:
             print("Errou o ataque!")
+
+        self.mostrar_inimigos()
+
+    # Verifica se ainda existem inimigos vivos
+    def verificar_inimigos(self):
+        vivos = False
+
+        for inimigo in self.ini:
+            if inimigo.esta_vivo():
+                vivos = True
+            elif not getattr(inimigo, "drop_gerado", False):
+                inimigo.drop_gerado = True
+                self.gerar_drop(inimigo)
+
+        return vivos
+    def vez_inimigos(self, jogadores):
+        print("\n========== VEZ DOS INIMIGOS ==========")
+
+        for inimigo in self.ini:
+            if not inimigo.esta_vivo():
+                continue
+
+        # Escolhe um jogador vivo aleatório
+            alvos = [jog for jog in jogadores if jog.hp > 0]
+
+            if not alvos:
+                print("Todos os jogadores foram derrotados!")
+                return
+
+            alvo = choice(alvos)
+            dt: int = inimigo.dano - alvo.proteção
+            if dt <= 0:
+                print(f"{alvo.nome} bloqueou o ataque de {inimigo.nome}!")
+            else:
+                alvo.hp -= dt
+                print(f"\n{inimigo.nome} atacou {alvo.nome} com {dt} de dano!")
+                print(f"HP restante de {alvo.nome}: {alvo.hp}")
+    def inimigos_vivos(self):
+        if not self.verificar_inimigos():
+            print("Todos os inimigos foram derrotados!")
+            self.ini.clear()
+            self.gerar_inimigos()

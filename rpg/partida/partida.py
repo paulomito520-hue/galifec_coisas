@@ -32,7 +32,7 @@ class partida:
            print(morto.nome)
     def ganhar_moeda(self, jog, rodada):
         moedamax = int(4 + rodada / 4)
-        fim = 3
+        fim = 2
 
         moeda = randint(1, moedamax)
         chance = randint(1, fim)

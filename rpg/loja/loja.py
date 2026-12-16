@@ -9,7 +9,7 @@ from random import choice
 class loja:
     def __init__(self):
         self.estoque: list[equipamento] = []
-        self.slot = 3
+        self.slot = 4
         self.preço_slot = 3
         self.turno = 1
 
@@ -31,7 +31,7 @@ class loja:
         return True
 
     def novo_equipamento(self):
-        equip = choice([equipamento.gerar_arma(self.turno),equipamento.gerar_armadura(self.turno),equipamento.gerar_poção_de_cura(self.turno)])
+        equip = choice([equipamento.gerar_arma(self.turno),equipamento.gerar_armadura(self.turno),equipamento.gerar_poção_de_cura(self.turno),equipamento.gerar_anel(self.turno)])
         self.estoque.append(equip)
     def atualizar_loja(self):
         print("Loja atualizada!")
@@ -109,10 +109,10 @@ class loja:
             item = self.estoque[indice]
 
             if self.tem_moeda(jog=jog, valor=item.valor):
+                if item.tipo == "poção":
+                    jog.pocoes + 1
                 jog.adicionar_item_inventario(item)
                 self.estoque.remove(item)
                 print(f"Você comprou {item.nome}!")
-                if item.tipo == "poção":
-                    jog.pocoes += 1
 
         return True
