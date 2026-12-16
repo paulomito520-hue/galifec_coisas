@@ -46,7 +46,7 @@ class equipamento:
         )
     @classmethod
     def gerar_armadura(cls, turno = 5):
-        proteção_base = 10
+        proteção_base = 3
         nomes_armaduras = ["colete de couro", "armadura de ferro", "armadura de cobre"]
         pesos = [70, 20, 7.5, 2, 0.5]
 
@@ -72,7 +72,7 @@ class equipamento:
         )
     @classmethod
     def gerar_poção_de_cura(cls, turno = 5):
-        cura_base = 20
+        cura_base = 5
         nomes_poções = ["poção de cura"]
         pesos = [70, 20, 7.5, 2, 0.5]
 
