@@ -12,6 +12,7 @@ Projeto de desenvolvimento de um RPG em Python.
 - Sistema de classes.
 - Protótipo de RPG 2D.
 - MistuMons.
+- sistema de captura
 
 ## Tecnologias
 - Python 3.12
