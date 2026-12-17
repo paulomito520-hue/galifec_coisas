@@ -13,6 +13,7 @@ Projeto de desenvolvimento de um RPG em Python.
 - Protótipo de RPG 2D.
 - MistuMons.
 - sistema de captura
+- sistema de cura das criaturas
 
 ## Tecnologias
 - Python 3.12
