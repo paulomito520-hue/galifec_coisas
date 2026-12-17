@@ -36,7 +36,7 @@ while True :
     [1] atacar
     [2] loja
     [3] ver inventario
-    [4] ver criaturas capturadas
+    [4] jogar uma das criaturas capturadas
 """)
     opc =  int(input ("sua opção : "))        
     if opc not in [1, 2, 3, 4] :
@@ -148,7 +148,11 @@ while True :
     if opc == 4:
         minha_partida.jogadores[jogadoratual].mostrar_criaturas_capturadas()
     jogadoratual = (jogadoratual + 1) % len(minha_partida.jogadores)
+    jog = minha_partida.jogadores[jogadoratual]
 
+    for criatura in jog.criaturas_capturadas:
+        if criatura != jog.criatura_ativa:
+            criatura.recuperar_hp()
     if jogadoratual == 0 and minha_batalha is not None:
         minha_batalha.vez_inimigos(minha_partida.jogadores)
         minha_partida.verificar_mortos()

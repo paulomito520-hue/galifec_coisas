@@ -1,6 +1,7 @@
 from random import randint
 from time import sleep
 from equipamento.equipamentos import equipamento
+from inimigos.criaturas import criatura
 class jogador:
     def __init__(self,nome,hp):
         self.nome = nome
@@ -12,6 +13,8 @@ class jogador:
         self.moedas = 6
         self.proteção = 0
         self.pocoes = 0
+        self.hp_maximo = hp
+        self.criatura_ativa = None
         #slots
         self.arma:equipamento = None
         self.anel:equipamento = None
@@ -139,7 +142,7 @@ class jogador:
 
             pocao = pocoes[escolha]
 
-            cura_real = min(pocao.cura, self.hp)
+            cura_real = min(pocao.cura, self.hp_maximo - self.hp)
             self.hp += cura_real
             self.inventario.remove(pocao)
 
@@ -160,3 +163,16 @@ class jogador:
 
         for i, criatura in enumerate(self.criaturas_capturadas):
             print(f"[{i}] {criatura.nome} | HP: {criatura.hp}")
+
+        try:
+            escolha = int(input("Qual criatura deseja usar? "))
+
+            if escolha < 0 or escolha >= len(self.criaturas_capturadas):
+                print("Opção inválida!")
+                return
+
+            self.criatura_ativa = self.criaturas_capturadas[escolha]
+            print(f"{self.criatura_ativa.nome} foi escolhida para a batalha!")
+
+        except ValueError:
+            print("Digite um número válido!")

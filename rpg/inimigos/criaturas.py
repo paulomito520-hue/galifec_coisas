@@ -32,3 +32,6 @@ class criatura:
         gerador = random.choice(geradores)
 
         return gerador(turno)
+    def recuperar_hp(self):
+        if self.hp < self.hp_maximo:
+            self.hp = min(self.hp + 5, self.hp_maximo)
